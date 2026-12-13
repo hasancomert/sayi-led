@@ -176,4 +176,8 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
 - PC araçları: `python -m venv .venv`, `.venv\Scripts\Activate.ps1`, `python -m pip install -r tools\requirements.txt`.
 
 ## Durum
-- Aşama 0 ✓ (plan, 2026-12-13). Sıradaki: aşama 1 (iskelet).
+- Aşama 0 ✓ (plan, 2026-12-13). Gün 1 planı: `docs/superpowers/plans/2026-12-13-sayi-led-gun1.md`.
+- Aşama 1 kodu ✓ (2026-12-13): `f401` ve `f411` derleniyor (RAM 4,8 KB, flash 27 KB). Saati framework kuruyor
+  (F401: 25/25×336/4 = 84 MHz, USB 48 MHz; F411: 96 MHz). Açılışta `cip:` satırı DEV_ID ve flash boyutunu yazar:
+  çipin F401CC/CD/F411 olduğu buradan anlaşılır. Donanım testi kullanıcıda.
+- Sıradaki: aşama 2' (`tools/audio.py`, `tools/record.py`), aşama 3 (`tools/prepare_dataset.py`), aşama 4 belgesi.
