@@ -186,4 +186,6 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
 - Aşama 3 kodu ✓ (2026-12-13): `tools/prepare_dataset.py split` (ffmpeg ile 16 kHz mono; sayma kaydı 16'nın katı
   değilse atlanır; uyarılı pencereler `data/processed_kontrol/`) ve `report` (etiket × konuşmacı, iki kelimeli
   sayıların süresi). espeak-ng ile Türkçe sayma kaydında 32/32 kelime doğru bölündü.
-- Sıradaki: aşama 4 belgesi (`docs/edge-impulse.md`).
+- Aşama 4 belgesi ✓ (2026-12-13): `docs/edge-impulse.md` (veri hazırlama komutları + Studio kontrol listesi,
+  EI belgelerinden kaynaklı). Kullanıcıda: kart testi, kayıtlar, EI eğitimi; peak RAM/flash notları.
+- Sıradaki (Claude): aşama 5a, `tools/link.py` + `firmware/src/frame.*` + `tools/demo.py` (`--wav` statik test).
