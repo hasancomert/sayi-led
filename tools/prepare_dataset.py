@@ -2,11 +2,13 @@
 
   python tools/prepare_dataset.py split data/phone/ayse --speaker "Ayşe"     sayma kayıtları (sıfır…on beş, n tur)
   python tools/prepare_dataset.py split data/phone/ayse/kelimeler.m4a --speaker "Ayşe" --label unknown
+  python tools/prepare_dataset.py split data/phone/veli --speaker Veli --out data/test       test kümesi
   python tools/prepare_dataset.py report
 
 Pencereler audio.py'deki kuralla kesilir (PC mikrofonu ve demo ile aynı). Sayma kaydında bulunan kelime sayısı 16'nın
 katı değilse (bir sayı kaçmış ya da bölünmüş) dosya bütünüyle atlanır: etiketler kaymasın. Kalite uyarısı olan
-pencereler data/processed/_kontrol/<etiket>/'e gider: dinle, iyiyse etiket klasörüne taşı (_kontrol EI'ye yüklenmez).
+pencereler data/processed_kontrol/<etiket>/'e gider: dinle, iyiyse processed/<etiket>/'e taşı. Kontrol klasörü
+processed'in dışında, çünkü Studio klasör yüklerken alt klasörleri de alır.
 """
 import argparse
 import subprocess
@@ -65,7 +67,7 @@ def sequence_labels(n: int) -> list[str] | None:
 
 
 def split_file(path: Path, speaker: str, label: str | None, out: Path) -> int:
-    """Bir kaydı böler, pencereleri out/<etiket>/ (uyarılıysa out/_kontrol/<etiket>/) altına yazar; pencere sayısı."""
+    """Bir kaydı böler, pencereleri out/<etiket>/ (uyarılıysa <out>_kontrol/<etiket>/) altına yazar; pencere sayısı."""
     words = split_words(decode(path))
     labels = [label] * len(words) if label else sequence_labels(len(words))
     if labels is None:
@@ -78,24 +80,24 @@ def split_file(path: Path, speaker: str, label: str | None, out: Path) -> int:
     flagged = 0
     for i, (lab, w) in enumerate(zip(labels, words)):
         bad = A.check(w)
-        folder = out / "_kontrol" / lab if bad else out / lab
+        folder = (out.with_name(out.name + "_kontrol") if bad else out) / lab
         A.save_wav(folder / A.wav_name(lab, speaker, f"{source}_{i:03d}"), w)
         flagged += bool(bad)
-    print(f"{path.name}: {len(words)} kelime, {flagged} tanesi _kontrol'de")
+    print(f"{path.name}: {len(words)} kelime, {flagged} tanesi {out.name}_kontrol'de")
     return len(words)
 
 
 def counts(folder: Path) -> Counter:
-    """folder/<etiket>/*.wav: (etiket, konuşmacı) → adet. _kontrol'dekiler (bir alt düzeyde) sayılmaz."""
+    """folder/<etiket>/*.wav: (etiket, konuşmacı) → adet."""
     names = [p.name.split(".") for p in folder.glob("*/*.wav")]
     return Counter((n[0], n[1].split("_")[0]) for n in names)
 
 
 def durations(root: Path) -> dict[str, tuple[int, int, int, int]]:
-    """İki kelimeli sayılar (raw, processed ve _kontrol): adet, medyan ms, en uzun ms, sona dayanan pencere sayısı."""
+    """İki kelimeli sayılar (root'un bütün alt klasörleri, kontrol dahil): adet, medyan ms, en uzun ms, sona dayanan."""
     result = {}
     for label in TWO_WORD:
-        files = [p for sub in ("raw", "processed", "processed/_kontrol") for p in root.glob(f"{sub}/{label}/*.wav")]
+        files = list(root.glob(f"*/{label}/*.wav"))
         if files:
             ws = [A.load_wav(p) for p in files]
             ms = [A.word_ms(w) for w in ws]
@@ -105,7 +107,7 @@ def durations(root: Path) -> dict[str, tuple[int, int, int, int]]:
 
 
 def report(root: Path) -> None:
-    for sub in ("raw", "processed"):
+    for sub in ("raw", "processed", "test"):
         c = counts(root / sub)
         print(f"\n{root / sub}")
         if not c:
@@ -116,9 +118,9 @@ def report(root: Path) -> None:
         for label in A.SPOKEN:
             row = [c[(label, s)] for s in speakers]
             print(f"  {label:<8}" + "".join(f"{n:>9}" for n in row) + f"{sum(row):>9}")
-    waiting = len(list(root.glob("processed/_kontrol/*/*.wav")))
+    waiting = len(list(root.glob("*_kontrol/*/*.wav")))
     if waiting:
-        print(f"\n_kontrol'de {waiting} pencere bekliyor: dinle, iyiyse etiket klasörüne taşı, değilse sil.")
+        print(f"\nKontrol klasörlerinde {waiting} pencere bekliyor: dinle, iyiyse etiket klasörüne taşı, değilse sil.")
     d = durations(root)
     if d:
         print("\nİki kelimeli sayılar     adet  medyan ms  en uzun ms  sona dayanan")

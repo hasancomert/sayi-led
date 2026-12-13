@@ -72,9 +72,9 @@ def test_split_file_labels_in_order(tmp_path):
     A.save_wav(src, x)
     out = tmp_path / "processed"
     P.split_file(src, "ali", None, out)
-    names = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.wav"))
-    expected = [f"{lab}/{lab}.ali_sayma1_{i:03d}.wav" for i, lab in enumerate(A.LABELS)]
-    expected[3] = "_kontrol/uc/uc.ali_sayma1_003.wav"
+    names = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.wav") if p != src)
+    expected = [f"processed/{lab}/{lab}.ali_sayma1_{i:03d}.wav" for i, lab in enumerate(A.LABELS)]
+    expected[3] = "processed_kontrol/uc/uc.ali_sayma1_003.wav"  # klasörle yüklenen processed'in dışında
     assert names == sorted(expected)
 
 
@@ -84,7 +84,7 @@ def test_split_file_skips_wrong_count(tmp_path, capsys):
     src = tmp_path / "eksik.wav"
     A.save_wav(src, x)
     P.split_file(src, "ali", None, tmp_path / "processed")
-    assert not list(tmp_path.rglob("processed/**/*.wav"))
+    assert not list(tmp_path.glob("processed*/**/*.wav"))
     assert "16'nın katı değil" in capsys.readouterr().out
 
 
@@ -103,9 +103,9 @@ def test_counts_and_durations(tmp_path):
 
     save("raw/on_bir/on_bir.ali_1.wav", 950)  # pencereye sığmıyor: sona dayanır
     save("raw/on_bir/on_bir.ali_2.wav", 600)
-    save("processed/_kontrol/on_bir/on_bir.ayse_s_000.wav", 950)
+    save("processed_kontrol/on_bir/on_bir.ayse_s_000.wav", 950)
     save("processed/bir/bir.veli_s_001.wav", 400)
     assert P.counts(tmp_path / "raw") == {("on_bir", "ali"): 2}
-    assert P.counts(tmp_path / "processed") == {("bir", "veli"): 1}  # _kontrol sayılmaz (EI'ye yüklenmez)
+    assert P.counts(tmp_path / "processed") == {("bir", "veli"): 1}
     n, median, longest, cut = P.durations(tmp_path)["on_bir"]
     assert (n, cut) == (3, 2) and 590 <= median <= 890 and longest >= 860

@@ -184,6 +184,6 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
   `tools/record.py` (PC mikrofonu; `● konuş` görününce söylenir, yarıda kalırsa kaldığı yerden sürer). Testler
   `python -m pytest tools/tests -q`. Mikrofonla deneme kullanıcıda.
 - Aşama 3 kodu ✓ (2026-12-13): `tools/prepare_dataset.py split` (ffmpeg ile 16 kHz mono; sayma kaydı 16'nın katı
-  değilse atlanır; uyarılı pencereler `data/processed/_kontrol/`) ve `report` (etiket × konuşmacı, iki kelimeli
+  değilse atlanır; uyarılı pencereler `data/processed_kontrol/`) ve `report` (etiket × konuşmacı, iki kelimeli
   sayıların süresi). espeak-ng ile Türkçe sayma kaydında 32/32 kelime doğru bölündü.
 - Sıradaki: aşama 4 belgesi (`docs/edge-impulse.md`).
