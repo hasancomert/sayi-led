@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# PlatformIO
+.pio/
+firmware/.venv/
+
+# Kişisel veri ve büyük dosyalar (bkz. data/README.md)
+data/*
+!data/README.md
+
+# Editör
+.vscode/
