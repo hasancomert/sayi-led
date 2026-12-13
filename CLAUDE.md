@@ -180,4 +180,7 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
 - Aşama 1 kodu ✓ (2026-12-13): `f401` ve `f411` derleniyor (RAM 4,8 KB, flash 27 KB). Saati framework kuruyor
   (F401: 25/25×336/4 = 84 MHz, USB 48 MHz; F411: 96 MHz). Açılışta `cip:` satırı DEV_ID ve flash boyutunu yazar:
   çipin F401CC/CD/F411 olduğu buradan anlaşılır. Donanım testi kullanıcıda.
-- Sıradaki: aşama 2' (`tools/audio.py`, `tools/record.py`), aşama 3 (`tools/prepare_dataset.py`), aşama 4 belgesi.
+- Aşama 2' kodu ✓ (2026-12-13): `tools/audio.py` (tetik, pencere, kalite denetimi, WAV, adlar; ortak) ve
+  `tools/record.py` (PC mikrofonu; `● konuş` görününce söylenir, yarıda kalırsa kaldığı yerden sürer). Testler
+  `python -m pytest tools/tests -q`. Mikrofonla deneme kullanıcıda.
+- Sıradaki: aşama 3 (`tools/prepare_dataset.py`), aşama 4 belgesi.
