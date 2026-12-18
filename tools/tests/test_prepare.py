@@ -109,3 +109,11 @@ def test_counts_and_durations(tmp_path):
     assert P.counts(tmp_path / "processed") == {("bir", "veli"): 1}
     n, median, longest, cut = P.durations(tmp_path)["on_bir"]
     assert (n, cut) == (3, 2) and 590 <= median <= 890 and longest >= 860
+
+
+def test_report_includes_board(tmp_path, capsys):
+    A.save_wav(tmp_path / "board" / "on" / "on.ali_1.wav", np.zeros(A.WIN, np.int16))
+    P.report(tmp_path)
+    out = capsys.readouterr().out
+    board = out.split(str(tmp_path / "board"))[1].split(str(tmp_path / "raw"))[0]
+    assert "ali" in board and "  on " in board

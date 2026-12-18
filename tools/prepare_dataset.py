@@ -107,7 +107,7 @@ def durations(root: Path) -> dict[str, tuple[int, int, int, int]]:
 
 
 def report(root: Path) -> None:
-    for sub in ("raw", "processed", "test"):
+    for sub in ("board", "raw", "processed", "test"):  # board: kartın mikrofonu (asıl veri)
         c = counts(root / sub)
         print(f"\n{root / sub}")
         if not c:

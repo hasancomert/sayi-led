@@ -188,4 +188,9 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
   sayıların süresi). espeak-ng ile Türkçe sayma kaydında 32/32 kelime doğru bölündü.
 - Aşama 4 belgesi ✓ (2026-12-13): `docs/edge-impulse.md` (veri hazırlama komutları + Studio kontrol listesi,
   EI belgelerinden kaynaklı). Kullanıcıda: kart testi, kayıtlar, EI eğitimi; peak RAM/flash notları.
-- Sıradaki (Claude): aşama 5a, `tools/link.py` + `firmware/src/frame.*` + `tools/demo.py` (`--wav` statik test).
+- MAX9814 geldi (2026-12-18). Gün 2 planı: `docs/superpowers/plans/2026-12-18-sayi-led-gun2.md`. Ses girişi artık
+  kartın mikrofonu (şartnamenin aşama 2'si); PC mikrofonu yolu ek veri için duruyor.
+- Aşama 2 kodu ✓ (2026-12-18): kart TIM2 (16 kHz) → ADC1 (PA1) → DMA2 halkasıyla dinler, tetiği C'de (`trigger.c`,
+  Python'la bit bit aynı: `tools/tests/test_firmware_c.py`) çalıştırır, pencereyi çerçeveyle PC'ye yollar.
+  `tools/link.py` (port, bilgi, seviye), `record.py --port` (→ `data/board`). Statik RAM 38 KB (33 KB ses halkası).
+  Donanım denemesi kullanıcıda.

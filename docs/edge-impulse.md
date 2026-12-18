@@ -5,10 +5,14 @@ değişmişse en yakın adı seç ve bana yaz. Köşeli parantezdeki numaralar s
 
 ## 0. Veriyi hazırla (PowerShell, kökte `.venv` etkin)
 
+Asıl veri kartın mikrofonundan (`--port`, `data\board`): pencereyi kart keser, demoyla aynı yoldan geçer. Komutlar ve
+ipuçları `README.md`'de ("Veri toplama"). PC mikrofonu ve telefon kayıtları ek veridir.
+
 Telefon kayıtlarını bölmek için ffmpeg gerekir: `winget install -e --id Gyan.FFmpeg`, sonra yeni bir PowerShell
 aç [11].
 
 ```powershell
+python tools\record.py --port COM5 --speaker "Hasan"      # kartın mikrofonu: 16 sayı × 30 → data\board
 python tools\record.py --speaker "Hasan"                  # PC mikrofonu: 16 sayı × 30, "● konuş" görününce söyle
 python tools\record.py --speaker "Hasan" --unknown        # sayı olmayan kelimeler (unknown)
 python tools\record.py --speaker "Hasan" --labels noise   # kelime olmayan, tetikleyen sesler: alkış, vurma, öksürük
@@ -44,6 +48,7 @@ python tools\prepare_dataset.py report
 
 - [ ] Data acquisition → yükleme (Upload) simgesi [2].
 - [ ] Upload mode **Select a folder** (alt klasörleriyle birlikte alır [2]):
+  - `data\board` → kategori **Training** (kartın mikrofonu)
   - `data\raw` → kategori **Training**
   - `data\processed` → **Training**
   - `data\test` → **Test**

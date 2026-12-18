@@ -38,9 +38,13 @@ UNKNOWN_WORDS = [  # unknown sınıfı: önce sayılara benzeyenler (model bunla
 
 
 def frame_energy(x: np.ndarray) -> np.ndarray:
-    """Tam 10 ms'lik çerçevelerin enerjisi: ortalaması çıkarılmış ortalama kare (DC kayması enerji sayılmaz)."""
+    """Tam 10 ms'lik çerçevelerin enerjisi: ortalaması çıkarılmış ortalama kare (DC kayması enerji sayılmaz).
+
+    Kartın C kodundaki gibi tamsayıyla, (n·Σx² − (Σx)²) / n²: iki taraf bit bit aynı sonucu verir.
+    """
     n = len(x) // FRAME
-    return np.asarray(x[:n * FRAME], dtype=np.float64).reshape(n, FRAME).var(axis=1)
+    f = np.asarray(x[:n * FRAME], dtype=np.int64).reshape(n, FRAME)
+    return (FRAME * (f * f).sum(axis=1) - f.sum(axis=1) ** 2) / float(FRAME * FRAME)
 
 
 def find_onset(x: np.ndarray) -> int | None:
@@ -50,7 +54,11 @@ def find_onset(x: np.ndarray) -> int | None:
     enerjisi max(K × taban, MIN_RMS²)'yi CONSEC kez art arda aşan ilk çerçeve döner. Eşiği aşmayan çerçeveler tabanı
     yavaşça günceller: otomatik kazanç sessizlikte gürültüyü büyütebilir.
     """
-    e = frame_energy(x)
+    return first_onset(frame_energy(x))
+
+
+def first_onset(e: np.ndarray) -> int | None:
+    """find_onset'in çerçeve enerjileri üzerinden çalışan çekirdeği (kartta firmware/src/trigger.c'deki trig_feed)."""
     if len(e) <= BLANK:
         return None
     floor = float(np.median(e[:BLANK]))

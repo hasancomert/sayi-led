@@ -112,3 +112,21 @@ def test_labels():
     assert set(A.SPOKEN) == set(A.LABELS) | {"noise", "unknown"}
     assert A.SPOKEN["on_uc"] == "on üç"
     assert len(A.UNKNOWN_WORDS) == 18 and "dokunmak" in A.UNKNOWN_WORDS
+
+
+def test_frame_energy_is_exact_integer_formula():
+    # kartın C kodu enerjiyi tamsayıyla hesaplar: (n·Σx² − (Σx)²) / n²; Python birebir aynısını vermeli
+    x = np.random.default_rng(7).integers(-32768, 32768, 160 * 400).astype(np.int16)
+    f = x.astype(np.int64).reshape(-1, 160)
+    ref = (160 * (f * f).sum(1) - f.sum(1) ** 2) / 25600.0
+    assert np.array_equal(A.frame_energy(x), ref)
+
+
+def test_first_onset_matches_find_onset():
+    x = utterance()
+    assert A.first_onset(A.frame_energy(x)) == A.find_onset(x)
+    e = np.full(40, 1000.0)  # taban 1000 → K × taban = 8000 < MIN_RMS², eşik 10000
+    e[35:38] = 10000.0  # eşik tam 10000 (MIN_RMS²): eşit olan aşmış sayılmaz
+    assert A.first_onset(e) is None
+    e[35:38] = np.nextafter(10000.0, 1e9)
+    assert A.first_onset(e) == 35
