@@ -91,8 +91,8 @@ python tools\prepare_dataset.py report
 - [ ] Deployment → **Arduino library** [6].
 - [ ] Model optimizations: **Quantized (int8)** + **EON Compiler** [6]. "EON Compiler (RAM optimized)" yalnızca
   Enterprise planında [7]; seçme.
-- [ ] Build → zip iner (sonradan Latest build'den de alınır [6]). Zip'i sakla; aşama 5'te `firmware\lib\` altına
-  açıp derleyeceğiz.
+- [ ] Build → zip iner (sonradan Latest build'den de alınır [6]). Kur, derle, yükle (README, "Model"):
+  `python tools\add_model.py <zip>`, sonra `firmware\.venv\Scripts\pio run -d firmware -e f401 -t upload`.
 
 ## 7. Not al ve bana yaz
 
@@ -100,8 +100,8 @@ python tools\prepare_dataset.py report
 - [ ] Classifier, int8 + EON: çıkarım süresi (ms), **peak RAM**, **flash** (Dashboard'daki hedefe göre tahmin [5]).
 - [ ] Doğrulama ve test doğruluğu; karışıklık matrislerinin ekran görüntüsü (rapor için).
 
-RAM bütçesi (F401CC'de 64 KB): 32 KB ses penceresi + DSP + model + USB + yığın. Sığmazsa önce model küçültülür, en son
-seçenek 8 kHz (o zaman veri ve model de 8 kHz olur).
+RAM bütçesi (F401CC'de 64 KB): statik 38 KB (33 KB'si ses halkası); DSP, model ve yığına ~27 KB kalır. Sığmazsa
+önce model küçültülür (çip F411 ise `-e f411`, 128 KB), en son seçenek 8 kHz (o zaman veri ve model de 8 kHz olur).
 
 ## Kaynaklar
 

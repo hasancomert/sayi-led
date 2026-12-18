@@ -194,3 +194,10 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
   Python'la bit bit aynı: `tools/tests/test_firmware_c.py`) çalıştırır, pencereyi çerçeveyle PC'ye yollar.
   `tools/link.py` (port, bilgi, seviye), `record.py --port` (→ `data/board`). Statik RAM 38 KB (33 KB ses halkası).
   Donanım denemesi kullanıcıda.
+- Aşama 5 kodu ✓ (2026-12-18): `tools/add_model.py` EI'nin Arduino library zip'ini `firmware/lib/`'e açar,
+  `firmware/src/model.h`'yi yazar (classify.cpp modeli oradan bulur). Sahte kütüphaneyle uçtan uca derlendi (f401 RAM
+  38 KB); gerçek EI kütüphanesiyle derleme ve RAM/flash raporu kullanıcının zip'iyle.
+- Aşama 6 kodu ✓ (2026-12-18): `tools/eval_device.py` (canlı: rastgele sırayla söyletir; `--wav`: statik), CSV,
+  sınıf başına doğruluk, karışıklık matrisi; `tools/demo.py` (canlı demo).
+- Aşama 7 belgeleri ✓ (2026-12-18): `README.md` (model, demo, test, protokol, sorun giderme), `docs/rapor.md`
+  (taslak, `…` yerleri ölçümlerle dolacak; çekim listesi dahil). Kalan her şey donanımda ve EI'de, kullanıcıda.

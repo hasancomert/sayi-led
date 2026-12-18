@@ -9,6 +9,7 @@ Bu klasör git'e girmez (arkadaşlarının ses kayıtları kişisel veri; ayrıc
 - `processed/<etiket>/<etiket>.<konuşmacı>_<kaynak>_<n>.wav`: `tools/prepare_dataset.py` çıktısı.
 - `test/<etiket>/`: test kümesi (eğitimde olmayan bir kişi).
 - `eval/`: `tools/eval_device.py` çıktısı (canlı test pencereleri ve CSV'ler).
+- `demo/`: `tools/demo.py --save` çıktısı. Adda tahmin edilen etiket var, gerçeği değil: eğitime yüklenmez.
 
 Hepsi 1 sn, 16 kHz, mono, 16 bit. Edge Impulse'a `board/`, `raw/` ve `processed/` Training, `test/` Test olarak
 yüklenir; etiket dosya adından çıkar.

@@ -86,3 +86,98 @@ python tools\prepare_dataset.py report                                # etiket �
 - Mikrofona 20–40 cm, normal sesle. Konuşmacılar "on üç"ü duraksamadan söylesin.
 - PC mikrofonu ve telefon kayıtları ek veri: `record.py` `--port`'suz, `prepare_dataset.py split` (bkz.
   `docs\edge-impulse.md`).
+
+## Model (Edge Impulse)
+
+Studio adımları `docs\edge-impulse.md`'de. Sonunda Deployment → **Arduino library**, **Quantized (int8)** + **EON
+Compiler** → Build: bir zip iner.
+
+```powershell
+python tools\add_model.py $HOME\Downloads\ei-sayi_led-arduino-1.0.0.zip   # zip'in adı sende farklı olabilir
+firmware\.venv\Scripts\pio run -d firmware -e f401 -t upload               # önce DFU modu (Yükleme, 1. adım)
+python tools\link.py --port COM5
+```
+
+- `add_model.py` kütüphaneyi `firmware\lib\<proje>_inferencing\`'e açar, önceki modeli siler ve `firmware\src\model.h`'yi
+  yazar. Firmware modeli bu dosyadan bulur. Dosya yokken model olmadan derlenir; kayıt yine çalışır.
+- Rapor için derleme çıktısının sonundaki `RAM:` ve `Flash:` satırlarını not et.
+- `link.py` çıktısında `model: sayi_led, 18 etiket, esik 0.60` gibi bir satır görünmeli.
+- İlk sınıflandırmadan sonra (demo ya da test) `mem:` satırı gerçek RAM kullanımını yazar:
+  - `statik`: değişkenler (33 KB'si ses halkası);
+  - `heap`: Edge Impulse'ın MFCC ve model tamponları;
+  - `yigin`: yığının en derin noktası;
+  - `bos`: hiç dokunulmamış RAM. 2 KB'nin altına düşerse RAM sınırdadır.
+- Model değişince (yeniden eğitim) aynı üç komutu çalıştır.
+
+## Demo
+
+```powershell
+python tools\demo.py --port COM5
+```
+
+Enter'a ya da karttaki butona bas. Ekranda `● konuş` yazınca (PC13 yanınca) sayıyı söyle. Örnek çıktı (süreler
+örnek):
+
+```
+→ 13 (on üç)  LED 1101  güven 0.91  | on 0.05 | uc 0.02 | MFCC 210 ms + NN 12 ms
+→ LED değişmedi: unknown 0.84  | on 0.10 | bir 0.03 | MFCC 210 ms + NN 12 ms
+```
+
+- Kart PC'siz de çalışır: USB'yi şarj aletine ya da powerbank'e tak, butona bas, konuş. PC'de port açık değilken kart
+  seri porta yazmaya çalışmaz, beklemez.
+- `--save data\demo` duyulan pencereleri de kaydeder. Dosya adı tahmin edilen etiketi taşır, gerçek etiketi değil;
+  yalnızca dinlemek için.
+
+## Cihaz testi
+
+```powershell
+python tools\eval_device.py --port COM5 --speaker "Hasan"                              # 16 sayı × 3, karışık sıra
+python tools\eval_device.py --port COM5 --speaker "Ali" --count 2 --labels on,on_bir,bir,unknown,noise
+python tools\eval_device.py --port COM5 --wav data\test                                # WAV'ları karta gönderir
+```
+
+- Canlı test her denemeyi `data\eval\<etiket>\`'e kaydeder. Bunlar etiketli yeni veridir.
+- Sonunda bir özet yazar:
+  - genel doğruluk ve sınıf başına doğruluk;
+  - LED'de doğru sonuç (noise ya da unknown'da LED'in değişmemesi doğrudur);
+  - eşik altı sayısı (sayı tahmin edildi ama güven 0,6'nın altında kaldı);
+  - en sık karışan çiftler ve karışıklık matrisi;
+  - ortalama MFCC ve NN süresi.
+- Satırlar `data\eval\canli-<zaman>.csv`'ye yazılır. Excel Türkçe karakterleri doğru açar.
+- Statik test (`--wav`) mikrofonu ve tetiği atlar, yalnızca modelin kendisini ölçer. Canlı testle aradaki fark
+  mikrofondan ve tetikten gelir.
+- Rapor için en az 3 kişiyle canlı test yap; içlerinden biri eğitim verisinde olmasın.
+
+## Seri protokol (kısa)
+
+**PC → kart:** tek harflik komutlar:
+- `R`: dinle, pencereyi gönder;
+- `L`: dinle ve sınıflandır;
+- `N`: tetiksiz 1 sn kayıt;
+- `S`: seviye satırları;
+- `X`: dur;
+- `I`: bilgi.
+
+PC karta bir `W` çerçevesi (1 sn'lik pencere) de gönderebilir; kart onu sınıflandırır.
+
+**Kart → PC:** metin satırları (`GO`, `TIMEOUT`, `RES ...`, `ERR ...`, `mem: ...`) ve `W` çerçevesi.
+
+Çerçeve biçimi: `A5 5A | tür | uzunluk (u16) | veri | CRC32`. Ayrıntılar `tools\link.py` ve `docs\rapor.md`'de.
+
+## Sorun giderme
+
+| Belirti | Neden ve çözüm |
+|---|---|
+| `dfu-util: No DFU capable USB device available` | Kart DFU modunda değil (Yükleme, 1. adım) ya da sürücü yok (Zadig, 3. adım). |
+| `COM5 açılamadı` | Yanlış port, ya da portu başka bir program tutuyor (Arduino seri monitörü, ikinci bir araç). `link.py --list` ile bak. |
+| `kart yanıt vermiyor` | Firmware yüklü değil, kart DFU modunda kalmış (NRST'ye bas) ya da port yanlış. |
+| Hep `ses gelmedi` | Ses eşiği aşmıyor. `level` ile bak; mikrofona yaklaş ya da Gain'i boş bırak (60 dB). |
+| Konuşmadan tetikleniyor | Kart gürültü tabanını butondan sonraki ilk 0,3 sn'de ölçer: o sırada sessiz kal. Fandan ve klavyeden uzaklaş. |
+| `KIRPILMA` | Mikrofona çok yakınsın ya da kazanç yüksek. Uzaklaş ya da Gain'i 3V3'e al (40 dB). |
+| `çerçeve bozuk (CRC)` sık görünüyor | USB'de veri kaybı; araç öğeyi tekrarlar. Çok sıksa `platformio.ini`'de `build_flags`'a `-D USB_CDC_TRANSMIT_TIMEOUT=50` ekle ve yeniden yükle. |
+| `ERR mesgul` | Kart başka bir işte (ör. butonla başlamış bir dinleme). 3 sn bekle, tekrar dene. |
+| `ERR halka tasti`, `ERR pencere ezildi` | Kart geride kaldı. Beklenen bir durum değil; tekrar dene, sürerse bana yaz. |
+| `Kartta kullanılabilir model yok` | `add_model.py` çalıştır, sonra derle ve yükle. Satırda `kullanilamaz` geçiyorsa EI'de pencere 1000 ms ya da frekans 16000 Hz değil. |
+| Derlemede `region RAM overflowed` | Model F401CC'ye sığmadı. Çip F411 ise `-e f411` ile derle; değilse EI'de daha küçük bir model dene (rapor, Sınırlar). |
+| LED sırası yanlış | B6…B9 kablolarını açılış testine göre düzelt (bit0 en sağda). |
+| LED'ler değişmiyor, PC13 üç kez yanıp sönüyor | Model emin değil (güven < 0,6) ya da sesi noise/unknown saydı. `demo.py`'de ilk 3 tahmine bak. |
