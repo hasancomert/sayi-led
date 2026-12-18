@@ -121,3 +121,14 @@ def test_level_line():
     assert link.level_line("seviye rms=3277 tepe=16000 dc=1551").startswith("#")
     s = link.level_line("seviye rms=100 tepe=500 dc=1551 KIRPILMA")
     assert "KIRPILMA" in s and "1.25 V" in s
+
+
+def test_require_model_stops_without_usable_model():
+    b = link.Board(None)
+    b.info = ["merhaba: sayi-led", "model: sayi_led, 18 etiket, esik 0.60"]
+    b.require_model()  # model var: sessiz geçer
+    for line in ["model: yok (EI zip'ini tools/add_model.py ile ekle, yeniden derle)",
+                 "model: x, AMA pencere 1 sn / 16 kHz degil: kullanilamaz"]:
+        b.info = ["merhaba: sayi-led", line]
+        with pytest.raises(SystemExit, match="add_model"):
+            b.require_model()

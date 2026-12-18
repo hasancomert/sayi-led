@@ -142,6 +142,13 @@ class Board:
         self.info = lines
         return lines
 
+    def require_model(self) -> None:
+        """Kartta kullanılabilir model yoksa açıklamayla çık (demo ve cihaz testi sınıflandırma ister)."""
+        line = next((x for x in self.info if x.startswith("model:")), "model: ?")
+        if line.startswith("model: yok") or "kullanilamaz" in line:
+            raise SystemExit(f"Kartta kullanılabilir model yok ({line}).\n"
+                             "Önce: python tools\\add_model.py <EI zip'i>, sonra derle ve yükle (README, Model).")
+
     def capture(self, cmd: str = "R", on_go=None, timeout: float = 8.0):
         """R (dinle), L (dinle + sınıflandır) ya da N (tetiksiz 1 sn). (pencere | None, RES sözlüğü | None).
 

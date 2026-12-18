@@ -91,7 +91,7 @@ static void hello() {  // son satır her zaman "model:" (PC bilgi satırlarını
                 (unsigned)*(const uint16_t *)FLASHSIZE_BASE);
   mem_line();
   if (!model_present())
-    Serial.print("model: yok (EI kutuphanesi firmware/lib altina konunca derlenir)\r\n");
+    Serial.print("model: yok (EI zip'ini tools/add_model.py ile ekle, yeniden derle)\r\n");
   else if (!model_ready())
     Serial.printf("model: %s, AMA pencere 1 sn / 16 kHz degil: kullanilamaz\r\n", model_name());
   else
