@@ -174,7 +174,7 @@ PC karta bir `W` çerçevesi (1 sn'lik pencere) de gönderebilir; kart onu sın�
 | Hep `ses gelmedi` | Ses eşiği aşmıyor. `level` ile bak; mikrofona yaklaş ya da Gain'i boş bırak (60 dB). |
 | Konuşmadan tetikleniyor | Kart gürültü tabanını butondan sonraki ilk 0,3 sn'de ölçer: o sırada sessiz kal. Fandan ve klavyeden uzaklaş. |
 | `KIRPILMA` | Mikrofona çok yakınsın ya da kazanç yüksek. Uzaklaş ya da Gain'i 3V3'e al (40 dB). |
-| `çerçeve bozuk (CRC)` sık görünüyor | USB'de veri kaybı; araç öğeyi tekrarlar. Çok sıksa `platformio.ini`'de `build_flags`'a `-D USB_CDC_TRANSMIT_TIMEOUT=50` ekle ve yeniden yükle. |
+| `çerçeve bozuk (CRC)` sık görünüyor | USB'de veri kaybı; araç öğeyi tekrarlar. Kart, PC 50 ms gecikirse veriyi atar (`platformio.ini`, `USB_CDC_TRANSMIT_TIMEOUT`). Çok sıksa bana yaz. |
 | `ERR mesgul` | Kart başka bir işte (ör. butonla başlamış bir dinleme). 3 sn bekle, tekrar dene. |
 | `ERR halka tasti`, `ERR pencere ezildi` | Kart geride kaldı. Beklenen bir durum değil; tekrar dene, sürerse bana yaz. |
 | `Kartta kullanılabilir model yok` | `add_model.py` çalıştır, sonra derle ve yükle. Satırda `kullanilamaz` geçiyorsa EI'de pencere 1000 ms ya da frekans 16000 Hz değil. |
