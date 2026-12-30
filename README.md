@@ -148,6 +148,46 @@ python tools\eval_device.py --port COM5 --wav data\test                         
   mikrofondan ve tetikten gelir.
 - Rapor için en az 3 kişiyle canlı test yap; içlerinden biri eğitim verisinde olmasın.
 
+## Yedek mod: kulaklık mikrofonu
+
+MAX9814 gelmezse ya da kartın ses yakalaması çalışmazsa: ses kulaklığın (ya da laptopun) mikrofonundan gelir.
+Pencereyi PC keser (kartla aynı tetik kuralı, `tools/audio.py`), USB'den karta yollar. MFCC + model yine kartta, sonuç
+yine kartın LED'lerinde. Firmware aynı. Raporda ses kaynağını açıkça yaz.
+
+1. Kulaklığı tak. Kablolu (3,5 mm ya da USB) tercih et: Bluetooth'ta mikrofon açılınca ses genelde görüşme moduna
+   geçer, kalite düşer. Mikrofonun numarasını bul:
+
+   ```powershell
+   python tools\record.py --list-devices
+   ```
+
+   Girişi olan (`in` sayısı 0'dan büyük), adında Headset/Kulaklık/Mikrofon geçen satır. Aynı mikrofon birkaç kez
+   görünür (MME, WASAPI…): önce MME'dekini dene, açılmazsa diğerini. Kulaklık Windows'ta varsayılan mikrofonsa
+   `--device` gerekmez. Aşağıda numara 3 varsayıldı.
+2. Veri **aynı kulaklıkla** (model hangi mikrofonu duyarak eğitildiyse onda iyi çalışır). Komutlar "Veri toplama"daki
+   gibi, `--port` yerine `--device 3`; kayıtlar `data\raw`'a gider, EI'ye `data\raw` yüklenir (docs/edge-impulse.md,
+   2. adım):
+
+   ```powershell
+   python tools\record.py --speaker "Hasan" --device 3
+   python tools\record.py --speaker "Hasan" --device 3 --unknown
+   python tools\record.py --speaker "Hasan" --device 3 --labels noise
+   python tools\record.py --speaker "Hasan" --device 3 --noise 120
+   python tools\record.py --speaker "Veli" --device 3 --out data\test    # test kümesi: eğitimde olmayan bir kişi
+   ```
+
+3. Model kurulumu aynı ("Model (Edge Impulse)"). Test ve demo `--mic` ile:
+
+   ```powershell
+   python tools\eval_device.py --port COM5 --speaker "Veli" --mic --device 3   # sonuçlar data\eval_pc\
+   python tools\demo.py --port COM5 --mic --device 3
+   ```
+
+- Enter'a bas, `● konuş` görününce söyle. **Karttaki butona basma:** buton kartın kendi mikrofon girişini (A1) dinletir.
+- `uyarı: kırpılma` görürsen Windows'un ses ayarlarında mikrofonun giriş düzeyini düşür, `uyarı: çok sessiz` görürsen
+  yükselt ya da mikrofona yaklaş.
+- Kayıtta Windows'un "gürültü engelleme" gibi ses geliştirmeleri açıksa veri toplarken ve demoda aynı kalsın.
+
 ## Seri protokol (kısa)
 
 **PC → kart:** tek harflik komutlar:

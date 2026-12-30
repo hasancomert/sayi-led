@@ -201,3 +201,8 @@ Ayrıntı ve gerekçeler: `docs/superpowers/specs/2026-12-08-sayi-led-design.md`
   sınıf başına doğruluk, karışıklık matrisi; `tools/demo.py` (canlı demo).
 - Aşama 7 belgeleri ✓ (2026-12-18): `README.md` (model, demo, test, protokol, sorun giderme), `docs/rapor.md`
   (taslak, `…` yerleri ölçümlerle dolacak; çekim listesi dahil). Kalan her şey donanımda ve EI'de, kullanıcıda.
+- Yedek mod ✓ (2026-12-30): kullanıcının elindeki modül MAX9814 değil, LM393'lü dijital ses sensörüymüş; MAX9814
+  sipariş edilecek. `demo.py` ve `eval_device.py` `--mic [--device N]`: kulaklık/PC mikrofonu dinler, pencereyi
+  `demo.mic_capture` keser, kart `W` çerçevesiyle sınıflandırır (firmware değişmedi). Veri aynı mikrofonla
+  (`record.py --device N` → `data/raw`). README "Yedek mod". Kart: "STM32F401/411 V1204" (WeAct kopyası, pinler
+  plana uyuyor); pin şeritleri lehimsiz, kristalin 25 MHz olduğu doğrulanmadı.

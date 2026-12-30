@@ -3,9 +3,10 @@
   python tools/eval_device.py --port COM5 --speaker "Hasan"             canlı: her sayı 3 kez, karışık sırayla
   python tools/eval_device.py --port COM5 --speaker ali --count 5 --labels on,on_bir,bir,unknown
   python tools/eval_device.py --port COM5 --wav data/test               statik: WAV'lar karta gönderilir
+  python tools/eval_device.py --port COM5 --speaker ali --mic --device 3   yedek mod: kulaklık/PC mikrofonu
 
-Canlı testte duyulan pencereler data/eval/<etiket>/'e kaydedilir (etiketli yeni veri; EI'ye test olarak da
-yüklenebilir). Sonuçlar data/eval/<canli|wav>-<zaman>.csv.
+Canlı testte duyulan pencereler data/eval/<etiket>/'e (yedek modda data/eval_pc/) kaydedilir (etiketli yeni veri;
+EI'ye test olarak da yüklenebilir). Sonuçlar aynı klasörde <canli|pc|wav>-<zaman>.csv.
 """
 import argparse
 import csv
@@ -73,6 +74,8 @@ def summarize(rows: list[dict]) -> str:
 
 
 def live(args, board) -> list[dict]:
+    """Canlı test; args.mic: PC mikrofonu dinler (demo.mic_capture), yoksa kartın mikrofonu (L)."""
+    source = "pc" if args.mic else "canli"
     items = args.labels.split(",") * args.count
     random.Random(args.seed).shuffle(items)
     words = itertools.cycle(A.UNKNOWN_WORDS)
@@ -87,7 +90,10 @@ def live(args, board) -> list[dict]:
                 if answer.strip().lower() == "a":
                     break
                 try:
-                    w, r = board.capture("L", on_go=lambda: print("  ● konuş", flush=True))
+                    if args.mic:
+                        w, r = demo.mic_capture(board, args.device)
+                    else:
+                        w, r = board.capture("L", on_go=lambda: print("  ● konuş", flush=True))
                 except link.BoardError as e:
                     print(f"  kart: {e}; tekrar")
                     continue
@@ -96,7 +102,7 @@ def live(args, board) -> list[dict]:
                     continue
                 rel = Path(label) / A.wav_name(label, args.speaker, record.stamp())
                 A.save_wav(args.out / rel, w)
-                rows.append(row(label, r, "canli", rel.as_posix()))
+                rows.append(row(label, r, source, rel.as_posix()))
                 print(f"  {'✓' if r['label'] == label else '✗'} {demo.format_res(r)}")
                 break
     except KeyboardInterrupt:
@@ -144,11 +150,16 @@ def main() -> None:
     p.add_argument("--count", type=int, default=3, help="etiket başına deneme (varsayılan 3)")
     p.add_argument("--labels", default=",".join(A.LABELS), help="virgülle etiketler (varsayılan: 16 sayı)")
     p.add_argument("--wav", type=Path, help="statik test: WAV dosyası ya da klasör (ör. data/test)")
-    p.add_argument("--out", type=Path, default=ROOT / "data" / "eval", help="çıktı klasörü (varsayılan data/eval)")
+    p.add_argument("--mic", action="store_true", help="yedek mod: PC/kulaklık mikrofonu dinler, kart sınıflandırır")
+    p.add_argument("--device", type=int, help="--mic ile mikrofon numarası (python tools/record.py --list-devices)")
+    p.add_argument("--out", type=Path, help="çıktı klasörü (varsayılan data/eval, --mic ile data/eval_pc)")
     args = p.parse_args()
     args.seed = None
+    args.out = args.out or ROOT / "data" / ("eval_pc" if args.mic else "eval")
     if not args.wav and not args.speaker:
         p.error("canlı test için --speaker gerekli (ya da --wav)")
+    if args.wav and args.mic:
+        p.error("--wav ile --mic birlikte olmaz")
     bad = [label for label in args.labels.split(",") if label not in A.SPOKEN]
     if bad:
         p.error(f"bilinmeyen etiket: {', '.join(bad)}")
@@ -159,7 +170,7 @@ def main() -> None:
     if not rows:
         print("Sonuç yok.")
         return
-    path = args.out / f"{'wav' if args.wav else 'canli'}-{record.stamp()}.csv"
+    path = args.out / f"{'wav' if args.wav else 'pc' if args.mic else 'canli'}-{record.stamp()}.csv"
     save_csv(rows, path)
     print("\n" + summarize(rows) + f"\n\nCSV: {path}")
 

@@ -195,6 +195,8 @@ Bu yüzden `on` ↔ `on_X` ve `bir` ↔ `on_bir` gibi çiftlere özellikle bakı
 - **Pencere 1 sn:** Yavaş söylenen iki kelimeli sayılar ("on dört") sığmayabilir. `prepare_dataset.py report` sürelerini
   ölçer: …. Pencereyi büyütmek RAM ister (her 0,1 sn için 3,2 KB).
 - **Bas-konuş:** Kayıt butonla başlar; sürekli dinleme yok (şartnamedeki kabul [1]).
+- **Ses kaynağı:** …. Yedek mod (kulaklık mikrofonu) kullanıldıysa: pencereyi PC kesti, karta USB'den gitti;
+  MFCC + model kartta çalıştı, sonuç kartın LED'lerinde. Bunu Özet'te de yaz.
 - **Konuşmacı çeşitliliği:** Veri … kişiden geliyor. Hiç duyulmamış bir sesle (hoca) başarı düşebilir. Ayrılan kişiyle
   yapılan test bunun yaklaşık ölçüsü.
 - **RAM (F401CC, 64 KB):** Statik 38 KB'nin 33 KB'si ses halkası. Edge Impulse'ın tamponlarına ve yığına yaklaşık 27 KB
